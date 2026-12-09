@@ -53,6 +53,12 @@ PAIRS = [
         "source shop.shipments: a source entry takes no freshness",
     ),
     (
+        "a tz on a source entry",
+        _entry("  - source: shop.shipments\n    trigger: none\n    tz: UTC\n"),
+        _entry("  - source: shop.shipments\n    trigger: none\n"),
+        "source shop.shipments: a source entry takes no tz",
+    ),
+    (
         "a version written as text",
         SCHEDULE_TEXT.replace("version: 1", "version: '1'", 1),
         SCHEDULE_TEXT,

@@ -58,6 +58,7 @@ import logging
 import math
 import os
 import re
+import sys
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -186,7 +187,7 @@ _REFUSALS = {
         "attribute `{where}` reads an environment variable this component does "
         "not allow: a template reads a DEX_ or DBT_ variable that is not "
         "credential-like, and a credential is read where it is used, never "
-        "through defs.yaml"
+        "through {file}"
     ),
     "env_attribute": (
         "attribute `{where}` reads an environment variable; a template may read "
@@ -309,6 +310,24 @@ def _store_options(store: Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
 #: A backend's name as the store resolver reads one: a shipped or registered
 #: name, or ``module:attribute``. A connection string is none of these.
 _BACKEND_NAME = re.compile(r"[A-Za-z0-9_.\-]+(?::[A-Za-z_][A-Za-z0-9_.]*)?")
+
+
+def _known_backend(backend: str) -> bool:
+    """Whether a refusal may name ``backend``: a backend dex ships, one an
+    installed package registers, or a ``module:attribute`` whose module
+    imported. Anything else may be a credential written as a name."""
+
+    from importlib.metadata import entry_points
+
+    from ..storage.resolver import ENTRY_POINT_GROUP, SHIPPED
+
+    if backend in SHIPPED:
+        return True
+    module, colon, _ = backend.partition(":")
+    if colon:
+        return module in sys.modules
+    return any(e.name == backend for e in entry_points(group=ENTRY_POINT_GROUP))
+
 
 #: Text that reads as a connection string, which carries its credential: a URL
 #: with a scheme, or libpq's keyword form.
@@ -512,9 +531,10 @@ class DexDbtProjectComponent(DbtProjectComponent):
             # A backend's own message may repeat an option it was handed. Raised
             # outside the handler, so the error does not even sit behind this one
             # as its context, where anything walking the chain would print it.
-            # The backend is named only where it reads as a name: the repository's
-            # cache.backend is not checked as the attribute is.
-            named = f" '{backend}'" if _BACKEND_NAME.fullmatch(backend) else ""
+            # The backend is named only where it is known to be one: the
+            # repository's cache.backend is not checked as the attribute is,
+            # and `user:secret` reads as module:attribute.
+            named = f" '{backend}'" if _known_backend(backend) else ""
             raise DexComponentError(
                 f"the store backend{named} refused to build ({refused}); its "
                 "message is withheld, since it may repeat an option. Build it with "

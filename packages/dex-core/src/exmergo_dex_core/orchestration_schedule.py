@@ -454,6 +454,11 @@ def _entry(item: Any, index: int, line: int, text: str) -> ScheduleEntry:
                 f"{SCHEDULE_FILE}: {label}: a {trigger} entry takes no tz; it runs "
                 "on its consumer's or its source's time, not on a clock of its own"
             )
+        if kind == "source":
+            raise ScheduleFileError(
+                f"{SCHEDULE_FILE}: {label}: a source entry takes no tz; nothing "
+                "applied to a source reads a zone"
+            )
         tz = _tz(label, "tz", tz)
 
     if kind == "source" and item.get("freshness") is not None:

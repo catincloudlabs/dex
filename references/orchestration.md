@@ -158,7 +158,7 @@ model or source; `materialized_by` without `deadline_cron` or
 the component defines no asset for a dbt source to carry a policy; `on_cron`
 without `cron` or `tz`; a
 `cron` on any other trigger; a `tz` on a `downstream` or `observation` entry; a
-zone that is not an IANA name; `observation` without a `probe`, or a `probe` on
+zone that is not an IANA name; a `tz` on a source entry; `observation` without a `probe`, or a `probe` on
 anything else; a value for `partitions`; and any `{{` in the file, comments
 included, since nothing renders it. Only structure refuses: whether a trigger
 reaches its window is judged at plan and at verify.

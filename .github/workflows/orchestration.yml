@@ -17,7 +17,8 @@ name: Orchestration
 #     the dex_schedule.yml reader it applies, and orchestration_templates.py,
 #     the defs.yaml rule it shares with transform classify, whose own
 #     tests this job runs too, and the modules those two read: cron.py,
-#     semantic_declarations.py, envelope.py and node_ids.py;
+#     semantic_declarations.py, project_definitions.py, envelope.py,
+#     node_ids.py, model_versions.py and errors.py;
 #   - transform/classify.py, which the hostile-input tests (#1743) exercise;
 #   - demo/: the warehouse and dbt project the fixture is built from;
 #   - config.py, which reads the orchestration block the fixture writes;
@@ -41,6 +42,9 @@ on:
       - "packages/dex-core/src/exmergo_dex_core/semantic_declarations.py"
       - "packages/dex-core/src/exmergo_dex_core/envelope.py"
       - "packages/dex-core/src/exmergo_dex_core/node_ids.py"
+      - "packages/dex-core/src/exmergo_dex_core/project_definitions.py"
+      - "packages/dex-core/src/exmergo_dex_core/model_versions.py"
+      - "packages/dex-core/src/exmergo_dex_core/errors.py"
       - "packages/dex-core/src/exmergo_dex_core/transform/classify.py"
       - "packages/dex-core/src/exmergo_dex_core/demo/**"
       - "packages/dex-core/src/exmergo_dex_core/config.py"

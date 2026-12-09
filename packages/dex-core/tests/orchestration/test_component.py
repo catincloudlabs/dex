@@ -1103,6 +1103,15 @@ def test_a_key_prefix_reaches_the_sources_the_trigger_ignores(built, tmp_path):
         assert run() == [1, 1, 1]
 
 
+def test_a_credential_that_reads_as_a_backends_name_is_not_repeated(built, tmp_path):
+    # `user:secret` reads as module:attribute, and passes the name check.
+    fixture = _copy(built("scheduled"), tmp_path)
+    _set_attributes(fixture, store={"backend": "admin:Hunter2notreal"})
+    refused = _refusal(fixture)
+    assert "refused to build" in refused
+    assert "Hunter2notreal" not in refused
+
+
 def test_a_connection_string_as_the_repositorys_backend_is_not_repeated(
     built, tmp_path
 ):
