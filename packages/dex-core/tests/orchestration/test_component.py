@@ -436,7 +436,7 @@ def test_the_attributes_are_checked_with_no_component_file_to_read(
     # has only the attributes Dagster hands over: those are checked too.
     from exmergo_dex_core.dagster import component
 
-    monkeypatch.setattr(component, "_component_file", lambda context: [])
+    monkeypatch.setattr(component, "_component_file", lambda context: ("defs.yaml", []))
     monkeypatch.setenv("DAGSTER_CLOUD_API_TOKEN", "not-a-real-token")
     fixture = _copy(built("scheduled"), tmp_path)
     _set_attributes(fixture, target="{{ env.DAGSTER_CLOUD_API_TOKEN }}")
